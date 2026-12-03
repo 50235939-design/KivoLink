@@ -1,0 +1,12 @@
+build/
+bin/
+target/
+*.class
+*.war
+.settings/
+.classpath
+.project
+.metadata/
+Servers/
+.DS_Store
+Thumbs.db
