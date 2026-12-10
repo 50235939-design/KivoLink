@@ -78,6 +78,16 @@ const AuthService = {
     } catch (e) {}
     return null;
   },
+  _getSavedNickname(username) {
+    try {
+      const normName = String(username || '').trim().toLowerCase();
+      if (normName) {
+        const nick = localStorage.getItem('kivolink_nickname_' + normName);
+        if (nick && nick.trim()) return nick.trim();
+      }
+    } catch (e) {}
+    return '';
+  },
 
   async register(data) {
     const users = this._readUsers();
@@ -116,20 +126,20 @@ const AuthService = {
   },
 
   async getCurrentUser() {
-    // 1. Priorizar la sesión real inyectada desde Java (JSP)
     if (window.KIVOLINK_USER && window.KIVOLINK_USER.name) {
       const email = this._normalizeEmail(window.KIVOLINK_USER.email);
       const localMatch = this._readUsers().find((u) => u.email === email);
       const savedAvatar = this._getSavedAvatar(window.KIVOLINK_USER.email, window.KIVOLINK_USER.name);
+      const savedNickname = this._getSavedNickname(window.KIVOLINK_USER.name);
       return Object.assign({}, localMatch || {}, {
         id: localMatch ? localMatch.id : 'java_session_user',
         username: window.KIVOLINK_USER.name,
+        nickname: savedNickname || (localMatch ? localMatch.nickname : '') || '',
         email: window.KIVOLINK_USER.email || '',
         avatar: savedAvatar || (localMatch ? localMatch.avatar : null)
       });
     }
 
-    // 2. Respaldo en localStorage por si se abre alguna vista sin variable global
     let id = null;
     try { id = localStorage.getItem(STORAGE_KEYS.session); } catch (e) {}
     if (!id) return null;
@@ -137,6 +147,8 @@ const AuthService = {
     if (found) {
       const savedAvatar = this._getSavedAvatar(found.email, found.username);
       if (savedAvatar) found.avatar = savedAvatar;
+      const savedNickname = this._getSavedNickname(found.username);
+      if (savedNickname) found.nickname = savedNickname;
     }
     return found;
   },
@@ -204,22 +216,80 @@ function initTheme() {
 }
 
 let toastTimer = null;
+let toastHideTimer = null;
 
 function showToast(message, type = 'success') {
   let toast = $('toast');
   if (!toast) {
     toast = document.createElement('div');
     toast.id = 'toast';
-    toast.className = 'toast';
     toast.setAttribute('role', 'status');
     toast.setAttribute('aria-live', 'polite');
     toast.setAttribute('aria-atomic', 'true');
     document.body.appendChild(toast);
   }
-  toast.textContent = message;
-  toast.className = 'toast show ' + type;
+
+  // Quitamos la clase 'toast' de base.css para evitar que estire el alto o pise estilos
+  toast.className = 'kivo-toast';
+
+  const isError = type === 'error' || type === 'danger';
+  const finalBg = isError ? '#ff4d6d' : '#10b981';
+  const textColor = isError ? '#ffffff' : '#061a12';
+
+  const styles = {
+    'position': 'fixed',
+    'inset': 'auto 1.5rem 1.5rem auto',
+    'top': 'auto',
+    'left': 'auto',
+    'bottom': '1.5rem',
+    'right': '1.5rem',
+    'width': 'fit-content',
+    'min-width': '0',
+    'max-width': 'calc(100vw - 3rem)',
+    'height': 'auto',
+    'min-height': '0',
+    'max-height': 'none',
+    'z-index': '10000',
+    'display': 'inline-flex',
+    'align-items': 'center',
+    'gap': '0.55rem',
+    'padding': '0.78rem 1.3rem',
+    'border-radius': '999px',
+    'background': finalBg,
+    'color': textColor,
+    'font-family': 'inherit',
+    'font-weight': '700',
+    'font-size': '0.94rem',
+    'line-height': '1.25',
+    'white-space': 'nowrap',
+    'border': '2px solid #090b0f',
+    'box-shadow': '0 0 0 2px rgba(9, 11, 15, 0.85), 0 12px 28px rgba(0, 0, 0, 0.55)',
+    'opacity': '0',
+    'transform': 'translateY(18px) scale(0.95)',
+    'transition': 'opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.32s cubic-bezier(0.22, 1, 0.36, 1)',
+    'pointer-events': 'none'
+  };
+
+  for (const [prop, val] of Object.entries(styles)) {
+    toast.style.setProperty(prop, val, 'important');
+  }
+
+  toast.textContent = (isError ? '⚠️ ' : '✓ ') + message;
+
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toast.classList.remove('show'), 3500);
+  clearTimeout(toastHideTimer);
+
+  void toast.offsetWidth;
+  toast.style.setProperty('opacity', '1', 'important');
+  toast.style.setProperty('transform', 'translateY(0) scale(1)', 'important');
+
+  toastTimer = setTimeout(() => {
+    toast.style.setProperty('opacity', '0', 'important');
+    toast.style.setProperty('transform', 'translateY(14px) scale(0.96)', 'important');
+    toastHideTimer = setTimeout(() => {
+      toast.remove();
+    }, 320);
+  }, 3200);
 }
 
 async function renderNavbarUser() {
@@ -230,10 +300,12 @@ async function renderNavbarUser() {
   slot.replaceChildren();
 
   if (user) {
+    const displayName = user.nickname || user.username;
     const link = document.createElement('a');
     link.className = 'btn-nav-avatar';
     link.href = ctx + '/vistas/dashboard.jsp';
-    link.setAttribute('aria-label', 'Mi perfil: ' + user.username);
+    link.setAttribute('aria-label', 'Mi perfil: ' + displayName);
+    link.title = displayName + ' (@' + user.username + ')';
 
     const circle = document.createElement('span');
     circle.className = 'nav-avatar-circle';
@@ -243,11 +315,11 @@ async function renderNavbarUser() {
       circle.style.backgroundSize = 'cover';
       circle.style.backgroundPosition = 'center';
     } else {
-      circle.textContent = (user.username || 'U').charAt(0).toUpperCase();
+      circle.textContent = (displayName || 'U').charAt(0).toUpperCase();
     }
 
     const label = document.createElement('span');
-    label.textContent = user.username;
+    label.textContent = displayName;
     link.append(circle, label);
     slot.appendChild(link);
   } else {
@@ -274,16 +346,19 @@ async function initSidebar() {
   const guestBox = $('sidebar-guest');
 
   if (user) {
+    const displayName = user.nickname || user.username;
     if (profile) profile.classList.add('is-online');
-    if ($('sidebar-name')) $('sidebar-name').textContent = user.username;
-    if ($('sidebar-status')) $('sidebar-status').textContent = 'Conectado';
+    if ($('sidebar-name')) $('sidebar-name').textContent = displayName;
+    if ($('sidebar-status')) $('sidebar-status').textContent = '@' + user.username;
+    if ($('profile-name')) $('profile-name').textContent = displayName;
+
     if (user.avatar && String(user.avatar).startsWith('data:image/') && avatar) {
       avatar.style.backgroundImage = 'url("' + user.avatar + '")';
       avatar.style.backgroundSize = 'cover';
       avatar.style.backgroundPosition = 'center';
       if ($('sidebar-avatar')) $('sidebar-avatar').textContent = '';
     } else if ($('sidebar-avatar')) {
-      $('sidebar-avatar').textContent = (user.username || 'U').charAt(0).toUpperCase();
+      $('sidebar-avatar').textContent = (displayName || 'U').charAt(0).toUpperCase();
     }
     if (logoutBtn) logoutBtn.hidden = false;
     if (guestBox) guestBox.hidden = true;

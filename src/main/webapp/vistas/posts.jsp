@@ -90,7 +90,6 @@
       <p class="sidebar-group-title">Plataforma</p>
       <ul class="sidebar-list">
         <li><a class="sidebar-link" href="${pageContext.request.contextPath}/index.jsp" data-page="index.jsp"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Inicio</span></a></li>
-        <li><button type="button" id="sidebar-notif" class="sidebar-link"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span>Notificaciones</span><span id="sidebar-notif-count" class="sidebar-count" hidden>0</span></button></li>
         <li><a class="sidebar-link" href="${pageContext.request.contextPath}/vistas/posts.jsp" data-page="posts.jsp" aria-current="page" data-requires-auth><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4h16v12H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg><span>Publicaciones</span></a></li>
         <li><a class="sidebar-link" href="${pageContext.request.contextPath}/vistas/device.jsp" data-page="device.jsp" data-requires-auth><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>Mi Dispositivo (ESP32)</span><span class="dev-badge sidebar-badge">En desarrollo</span></a></li>
         <li><a class="sidebar-link" href="${pageContext.request.contextPath}/vistas/chat.jsp" data-page="chat.jsp" data-requires-auth><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg><span>Chat Comunitario</span></a></li>
@@ -224,7 +223,7 @@
             <a class="brand" href="${pageContext.request.contextPath}/index.jsp" aria-label="KivoLink, ir al inicio"><img class="brand-logo-img" src="${pageContext.request.contextPath}/images/logo.png" alt="" width="40" height="32" /><span>KivoLink</span></a>
             <p>Un guante inteligente y barato que convierte las señas en voz y texto al instante.</p>
             <ul class="social-list">
-              <li><a class="social-link is-brand" href="https://www.instagram.com/kivolink.fatima/" target="_blank" rel="noopener noreferrer" aria-label="Instagram del proyecto KivoLink @kivolink.fatima (se abre en una pestaña nueva)"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.6" fill="currentColor"/></svg><span>@kivolink.fatima</span></a></li>
+              <li><a class="social-link is-brand" href="https://www.instagram.com/kivolink_/" target="_blank" rel="noopener noreferrer" aria-label="Instagram del proyecto KivoLink @kivolink.fatima (se abre en una pestaña nueva)"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.6" fill="currentColor"/></svg><span>@kivolink_</span></a></li>
             </ul>
           </div>
 
@@ -234,8 +233,8 @@
               <li><a href="${pageContext.request.contextPath}/index.jsp#features">Características</a></li>
               <li><a href="${pageContext.request.contextPath}/index.jsp#impact">Impacto social</a></li>
               <li><a href="${pageContext.request.contextPath}/index.jsp#ai">Inteligencia Artificial</a></li>
-              <li><a href="${pageContext.request.contextPath}/index.jsp#cases">Casos de éxito</a></li>
-            </ul>
+              <li><a href="${pgeContext.request.contextPath}/index.jsp#cases">Casos de éxito</a></li>
+            </ul>a
           </nav>
 
           <nav aria-label="Comunidad y soporte">

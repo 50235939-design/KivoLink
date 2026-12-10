@@ -101,7 +101,7 @@
   bot.id = 'kivo-bot';
   bot.innerHTML =
     '<section class="kivo-window" id="kivo-window" role="dialog" aria-label="Chat con Kivo, el robot guía" hidden>' +
-      '<header class="kivo-header"><span class="kivo-avatar" aria-hidden="true">🤖</span><div><strong>Kivo</strong><span id="kivo-status">En línea</span></div>' +
+      '<header class="kivo-header"><span class="kivo-avatar" aria-hidden="true" style="overflow:hidden;padding:0;background:var(--bg, #090b0f);border:1px solid rgba(255,255,255,0.1);"><img src="' + CTX + '/images/kivo.png" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;"></span><div><strong>Kivo</strong><span id="kivo-status">En línea</span></div>' +
       '<button type="button" class="kivo-close" id="kivo-close" aria-label="Cerrar el chat">✕</button></header>' +
       '<div class="kivo-messages" id="kivo-messages" role="log" aria-live="polite" aria-label="Mensajes con Kivo"></div>' +
       '<div class="kivo-suggestions" id="kivo-suggestions"></div>' +

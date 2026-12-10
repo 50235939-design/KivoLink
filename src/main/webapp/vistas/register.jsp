@@ -7,6 +7,10 @@
             ? usuarioLogueado.substring(0, 1).toUpperCase()
             : "?";
 
+    java.time.LocalDate hoy = java.time.LocalDate.now();
+    String fechaMax10Anios = hoy.minusYears(10).toString();
+    String fechaMin120Anios = hoy.minusYears(120).toString();
+
     String error = (String) request.getAttribute("error");
     if (error == null) {
         error = request.getParameter("error");
@@ -84,7 +88,6 @@
       <p class="sidebar-group-title">Plataforma</p>
       <ul class="sidebar-list">
         <li><a class="sidebar-link" href="${pageContext.request.contextPath}/index.jsp" data-page="index.jsp"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Inicio</span></a></li>
-        <li><button type="button" id="sidebar-notif" class="sidebar-link" <%= estaLogueado ? "" : "hidden" %>><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span>Notificaciones</span><span id="sidebar-notif-count" class="sidebar-count" hidden>0</span></button></li>
         <li><a class="sidebar-link" href="${pageContext.request.contextPath}/vistas/posts.jsp" data-page="posts.jsp" data-requires-auth><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4h16v12H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg><span>Publicaciones</span></a></li>
         <li><a class="sidebar-link" href="${pageContext.request.contextPath}/vistas/device.jsp" data-page="device.jsp" data-requires-auth><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>Mi Dispositivo (ESP32)</span><span class="dev-badge sidebar-badge">En desarrollo</span></a></li>
         <li><a class="sidebar-link" href="${pageContext.request.contextPath}/vistas/chat.jsp" data-page="chat.jsp" data-requires-auth><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg><span>Chat Comunitario</span></a></li>
@@ -169,10 +172,30 @@
             <form id="register-form" class="form" aria-describedby="register-message" action="${pageContext.request.contextPath}/registro" method="POST">
               <div class="form-row">
                 <div class="form-group">
-                  <label for="register-username">Nombre de Usuario</label>
-                  <input type="text" id="register-username" name="usuario" placeholder="Ej. JuanPerez"
+                  <label for="register-username">Usuario único (@user)</label>
+                  <input type="text" id="register-username" name="usuario" placeholder="Ej. juanperez8"
                          value="${param.usuario}"
+                         pattern="[a-zA-Z0-9._]+"
+                         title="Solo letras, números, puntos o guiones bajos, sin espacios"
                          autocomplete="username" minlength="3" maxlength="30" aria-required="true" required />
+                  <span class="form-hint">Único e irrepetible. Sin espacios.</span>
+                </div>
+
+                <div class="form-group">
+                  <label for="register-nickname">Apodo (visible para todos)</label>
+                  <input type="text" id="register-nickname" name="apodo" placeholder="Ej. Juan Pérez"
+                         value="${param.apodo}"
+                         autocomplete="nickname" minlength="2" maxlength="30" aria-required="true" required />
+                  <span class="form-hint">Podrás cambiarlo cuando quieras en tu perfil.</span>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="register-email">Correo Electrónico</label>
+                  <input type="email" id="register-email" name="email" placeholder="correo@ejemplo.com"
+                         value="${param.email}"
+                         autocomplete="email" maxlength="254" aria-required="true" required />
                 </div>
 
                 <div class="form-group">
@@ -188,13 +211,6 @@
               </div>
 
               <div class="form-group">
-                <label for="register-email">Correo Electrónico</label>
-                <input type="email" id="register-email" name="email" placeholder="correo@ejemplo.com"
-                       value="${param.email}"
-                       autocomplete="email" maxlength="254" aria-required="true" required />
-              </div>
-
-              <div class="form-group">
                 <label for="register-password">Contraseña</label>
                 <input type="password" id="register-password" name="password" placeholder="Mínimo 8 caracteres"
                        autocomplete="new-password" minlength="8" maxlength="64" aria-describedby="password-hint" aria-required="true" required />
@@ -204,7 +220,7 @@
               <div class="form-row">
                 <div class="form-group">
                   <label for="register-birth-date">Fecha de Nacimiento</label>
-                  <input type="date" id="register-birth-date" name="FechaNacimiento" value="${param.FechaNacimiento}" autocomplete="bday" aria-required="true" required />
+                  <input type="date" id="register-birth-date" name="FechaNacimiento" value="${param.FechaNacimiento}" min="<%= fechaMin120Anios %>" max="<%= fechaMax10Anios %>" autocomplete="bday" aria-required="true" required />
                 </div>
 
                 <div class="form-group">
@@ -244,6 +260,8 @@
                   El nombre de usuario ya está en uso. Elige otro.
                 <% } else if ("mail_duplicado".equals(error)) { %>
                   Este correo electrónico ya está registrado.
+                <% } else if ("edad_minima".equals(error)) { %>
+                  Debés tener al menos 10 años para crear una cuenta en KivoLink.
                 <% } else if ("bd".equals(error)) { %>
                   Ocurrió un error en el servidor. Inténtalo nuevamente.
                 <% } %>
@@ -268,7 +286,7 @@
             <a class="brand" href="${pageContext.request.contextPath}/index.jsp" aria-label="KivoLink, ir al inicio"><img class="brand-logo-img" src="${pageContext.request.contextPath}/images/logo.png" alt="" width="40" height="32" /><span>KivoLink</span></a>
             <p>Un guante inteligente y barato que convierte las señas en voz y texto al instante.</p>
             <ul class="social-list">
-              <li><a class="social-link is-brand" href="https://www.instagram.com/kivolink.fatima/" target="_blank" rel="noopener noreferrer" aria-label="Instagram del proyecto KivoLink @kivolink.fatima (se abre en una pestaña nueva)"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.6" fill="currentColor"/></svg><span>@kivolink.fatima</span></a></li>
+              <li><a class="social-link is-brand" href="https://www.instagram.com/kivolink_/" target="_blank" rel="noopener noreferrer" aria-label="Instagram del proyecto KivoLink @kivolink.fatima (se abre en una pestaña nueva)"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.6" fill="currentColor"/></svg><span>@kivolink_</span></a></li>
             </ul>
           </div>
 
@@ -328,5 +346,29 @@
   <script src="${pageContext.request.contextPath}/js/effects.js" defer></script>
   <script src="${pageContext.request.contextPath}/js/notifications.js" defer></script>
   <script src="${pageContext.request.contextPath}/js/register.js" defer></script>
+  <script>
+    // Guarda el apodo elegido durante el registro vinculado al @usuario único
+    document.addEventListener('DOMContentLoaded', function () {
+      const form = document.getElementById('register-form');
+      const userInput = document.getElementById('register-username');
+      const nickInput = document.getElementById('register-nickname');
+      if (!form || !userInput || !nickInput) return;
+
+      // Normaliza el @usuario a minúsculas y sin espacios mientras escribe
+      userInput.addEventListener('input', function () {
+        userInput.value = userInput.value.replace(/\s+/g, '').toLowerCase();
+      });
+
+      form.addEventListener('submit', function () {
+        const username = userInput.value.trim().toLowerCase();
+        const nickname = nickInput.value.trim();
+        if (username && nickname) {
+          try {
+            localStorage.setItem('kivolink_nickname_' + username, nickname);
+          } catch (e) {}
+        }
+      });
+    });
+  </script>
 </body>
 </html>
