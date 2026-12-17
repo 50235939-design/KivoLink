@@ -6,9 +6,9 @@ import java.sql.SQLException;
 
 public class conexionBD {
 
-    private static final String URL     = "jdbc:mysql://localhost:3306/kivolink";
-    private static final String USUARIO = "root";
-    private static final String CLAVE   = "";
+    private static final String URL     = "jdbc:mysql://p1cfvv.h.filess.io:3307/kivolink_nationalon?useSSL=false&allowPublicKeyRetrieval=true";
+    private static final String USUARIO = "kivolink_nationalon";
+    private static final String CLAVE   = "eb297d0c18e14aeb024f1a5e5e0a2f54b8694278";
 
     public static Connection obtenerConexion() throws SQLException {
         try {
