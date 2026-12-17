@@ -22,4 +22,13 @@ public class Seguridad {
             throw new RuntimeException("Error al cifrar contraseña", e);
         }
     }
+
+    public static String limpiarTexto(String texto) {
+        if (texto == null) return null;
+        return texto.replace("&", "&amp;")
+                    .replace("<", "&lt;")
+                    .replace(">", "&gt;")
+                    .replace("\"", "&quot;")
+                    .replace("'", "&#x27;");
+    }
 }

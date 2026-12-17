@@ -37,9 +37,9 @@ public class actualizarPerfilSv extends HttpServlet {
         // Parámetros enviados desde dashboard.jsp
         String nuevoUsuario = request.getParameter("usuario");
         String nuevoEmail = request.getParameter("email");
-        String genero = request.getParameter("genero");
+        String genero = Seguridad.limpiarTexto(request.getParameter("genero"));
         String fechaNac = request.getParameter("FechaNacimiento");
-        String provincia = request.getParameter("provincia");
+        String provincia = Seguridad.limpiarTexto(request.getParameter("provincia"));
 
         nuevoUsuario = (nuevoUsuario != null && !nuevoUsuario.trim().isEmpty())
                 ? nuevoUsuario.trim().toLowerCase()
