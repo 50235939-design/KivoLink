@@ -1,3 +1,4 @@
+<% if (session == null || session.getAttribute("usuarioLogueado") == null) { response.sendRedirect(request.getContextPath() + "/vistas/login.jsp"); return; } %>
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ page import="java.sql.*" %>
 <%@ page import="com.app.conexionBD" %>
