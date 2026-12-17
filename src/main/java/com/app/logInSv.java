@@ -37,7 +37,7 @@ public class logInSv extends HttpServlet {
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             
             stmt.setString(1, email);
-            stmt.setString(2, password);
+            stmt.setString(2, Seguridad.cifrarPassword(password));
 
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {

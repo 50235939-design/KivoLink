@@ -53,7 +53,7 @@ public class cambiarPasswordSv extends HttpServlet {
                 try (ResultSet rs = checkStmt.executeQuery()) {
                     if (rs.next()) {
                         String hashGuardado = rs.getString("password_hash");
-                        if (passwordActual == null || !passwordActual.equals(hashGuardado)) {
+                        if (passwordActual == null || !Seguridad.cifrarPassword(passwordActual).equals(hashGuardado)) {
                             response.sendRedirect(request.getContextPath() + "/vistas/settings.jsp?error=password_incorrecta");
                             return;
                         }
@@ -64,7 +64,7 @@ public class cambiarPasswordSv extends HttpServlet {
             // 2. Actualizar la nueva contraseña en la base de datos
             String updateSql = "UPDATE usuario SET password_hash = ? WHERE nombre = ?";
             try (PreparedStatement updateStmt = conn.prepareStatement(updateSql)) {
-                updateStmt.setString(1, nuevaPassword);
+                updateStmt.setString(1, Seguridad.cifrarPassword(nuevaPassword));
                 updateStmt.setString(2, usuarioActual);
                 updateStmt.executeUpdate();
             }

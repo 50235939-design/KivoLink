@@ -68,7 +68,7 @@ public class registroSv extends HttpServlet {
                 stmt.setString(3, fechaNac);
                 stmt.setString(4, provincia);
                 stmt.setString(5, email);
-                stmt.setString(6, password);
+                stmt.setString(6, Seguridad.cifrarPassword(password));
                 stmt.setString(7, tipoUsuario);
 
                 stmt.executeUpdate();
