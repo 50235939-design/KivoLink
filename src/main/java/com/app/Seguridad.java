@@ -1,11 +1,8 @@
 package com.app;
-
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
-
 public class Seguridad {
     private static final String SALT = "KivoLink_2026_Seguridad_Extra";
-
     public static String cifrarPassword(String password) {
         if (password == null) return null;
         try {
@@ -18,17 +15,10 @@ public class Seguridad {
                 hexString.append(hex);
             }
             return hexString.toString();
-        } catch (Exception e) {
-            throw new RuntimeException("Error al cifrar contraseña", e);
-        }
+        } catch (Exception e) { throw new RuntimeException(e); }
     }
-
     public static String limpiarTexto(String texto) {
         if (texto == null) return null;
-        return texto.replace("&", "&amp;")
-                    .replace("<", "&lt;")
-                    .replace(">", "&gt;")
-                    .replace("\"", "&quot;")
-                    .replace("'", "&#x27;");
+        return texto.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#x27;");
     }
 }
